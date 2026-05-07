@@ -1,0 +1,31 @@
+{
+  "name": "omi-windows-buddy-agent-control-pack",
+  "generated_for": "ItsReallyDanii/omi-windows-buddy",
+  "generated_at_utc": "2026-05-07T03:51:06Z",
+  "recommended_extract_path": "omi-windows-buddy/agent_control/",
+  "recommended_model": "Claude Sonnet 4.6 Thinking",
+  "fallback_models": [
+    "Codex",
+    "Gemini 3.1 Pro High",
+    "Claude Opus 4.6 Thinking for audit only"
+  ],
+  "files": [
+    "00_AGENT_BRIEF.md",
+    "01_PROJECT_SCOPE.md",
+    "02_ENVIRONMENT_PRECHECK.md",
+    "03_OMI_INTEGRATION_SPEC.md",
+    "04_ELECTRON_ARCHITECTURE.md",
+    "05_WINDOWS_CONTEXT_SPEC.md",
+    "06_TRIGGER_ENGINE_SPEC.md",
+    "07_OUTPUT_LOOP_SPEC.md",
+    "08_SECURITY_PRIVACY.md",
+    "09_CHECKPOINTS.md",
+    "10_BUILD_PLAN.md",
+    "11_BUILD_AND_PACKAGE.md",
+    "12_DEMO_SCRIPT.md",
+    "13_SUBMISSION_README_SPEC.md",
+    "14_REFERENCES.md",
+    "AGENT_PROMPT.md",
+    "README.md"
+  ]
+}
