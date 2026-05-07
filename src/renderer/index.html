@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
+  <title>Omi Windows Buddy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-logo">🤖</div>
+    <span class="header-title">Omi Windows Buddy</span>
+    <span class="header-badge badge-unknown" id="health-badge">checking…</span>
+    <code class="header-port" id="header-port">:8787</code>
+    <span style="margin-left:auto; font-size:11px; color:var(--text-dim);" id="webhook-count">webhooks: 0</span>
+  </header>
+
+  <div class="main-content">
+
+    <!-- ── Sidebar ───────────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <!-- Config status -->
+      <div class="sidebar-section">
+        <div class="section-title">Config</div>
+        <div class="status-row">
+          <span class="status-label">Server health</span>
+          <span class="status-pill pill-dim" id="cfg-health">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Omi App ID</span>
+          <span class="status-pill pill-dim" id="cfg-app-id">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Omi Secret</span>
+          <span class="status-pill pill-dim" id="cfg-secret">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Direct notify</span>
+          <span class="status-pill pill-dim" id="cfg-direct">—</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Proactive</span>
+          <span class="status-pill pill-dim" id="cfg-proactive">—</span>
+        </div>
+      </div>
+
+      <!-- Privacy posture -->
+      <div class="sidebar-section">
+        <div class="section-title">Privacy</div>
+        <div class="status-row">
+          <span class="status-label">Window context</span>
+          <span class="status-pill pill-green">ON</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Clipboard auto</span>
+          <span class="status-pill pill-red">OFF</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Screenshots</span>
+          <span class="status-pill pill-red">OFF</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">External LLM</span>
+          <span class="status-pill pill-red">OFF</span>
+        </div>
+      </div>
+
+      <!-- Windows context -->
+      <div class="sidebar-section">
+        <div class="section-title">Windows Context</div>
+        <div class="context-card" id="ctx-card">
+          <div class="ctx-field">
+            <span class="ctx-key">process</span>
+            <span class="ctx-val" id="ctx-process">—</span>
+          </div>
+          <div class="ctx-field">
+            <span class="ctx-key">window title</span>
+            <span class="ctx-val" id="ctx-title">—</span>
+          </div>
+          <div class="ctx-field">
+            <span class="ctx-key">source</span>
+            <span class="ctx-val" id="ctx-source">—</span>
+          </div>
+          <div class="ctx-field">
+            <span class="ctx-key">captured</span>
+            <span class="ctx-val" id="ctx-captured">—</span>
+          </div>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:6px;">
+          <button class="btn btn-secondary btn-sm" id="btn-refresh-ctx" style="flex:1;">⟳ Refresh</button>
+          <button class="btn btn-secondary btn-sm" id="btn-clipboard" style="flex:1;" title="Manual clipboard capture only">📋 Clipboard</button>
+        </div>
+        <div id="clipboard-preview" style="display:none; margin-top:8px; font-size:11px; color:var(--text-dim); background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px; font-family:var(--mono); word-break:break-word;"></div>
+      </div>
+
+      <!-- Manual context input -->
+      <div class="sidebar-section">
+        <div class="section-title">Manual Context</div>
+        <p style="font-size:11px; color:var(--text-dim); margin-bottom:8px;">Override if auto-capture unavailable.</p>
+        <div class="input-row" style="flex-direction:column; gap:6px;">
+          <input class="input-field" id="manual-ctx-input" type="text" placeholder="e.g. GitHub PR review…" />
+          <button class="btn btn-secondary btn-sm btn-full" id="btn-set-manual">Set Context</button>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="sidebar-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm btn-full" id="btn-clear">🗑 Clear History</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── Main panel ─────────────────────────────────────────────────────── -->
+    <main class="main-panel">
+
+      <!-- Mock transcript test -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧪 Mock Transcript Test</span>
+          <span style="font-size:11px; color:var(--text-dim);">Use when Omi is not connected</span>
+        </div>
+        <div class="card-body" style="display:flex; gap:8px; align-items:flex-end;">
+          <textarea class="input-field" id="mock-text" rows="2" style="resize:none; flex:1;"
+            placeholder="Omi, capture this follow up.">Omi, capture this follow up.</textarea>
+          <button class="btn btn-primary" id="btn-send-mock">▶ Send</button>
+        </div>
+      </div>
+
+      <!-- Latest transcript -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📡 Latest Transcript</span>
+        </div>
+        <div class="card-body">
+          <div id="transcript-container" class="empty">No transcript received yet.</div>
+        </div>
+      </div>
+
+      <!-- Trigger decision -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⚡ Trigger Decision</span>
+        </div>
+        <div class="card-body">
+          <div id="trigger-container" class="empty">No trigger evaluated yet.</div>
+        </div>
+      </div>
+
+      <!-- Action history -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Action History</span>
+          <span style="font-size:11px; color:var(--text-dim);" id="action-count">0 actions</span>
+        </div>
+        <div class="card-body">
+          <div id="action-container" class="empty">No actions yet. Send a mock transcript to test.</div>
+        </div>
+      </div>
+
+      <!-- Errors -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⚠ Errors / Skipped Outputs</span>
+        </div>
+        <div class="card-body">
+          <div id="error-container" class="empty">No errors.</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>
